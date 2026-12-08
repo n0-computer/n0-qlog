@@ -1,4 +1,5 @@
 [advisories]
+yanked = "deny"
 ignore = [
     "RUSTSEC-2026-0542", # unmaintained: humantime
 ]
@@ -14,4 +15,5 @@ allow = [
     "MIT",
     "Unicode-3.0",
     "Unlicense",
+    "Zlib",
 ]

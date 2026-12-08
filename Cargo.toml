@@ -26,7 +26,7 @@ zstd = ["dep:zstd"]
 [dependencies]
 humantime = { version = "2" }
 serde = { version = "1.0.219", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
 serde_with = { version = "3.3", default-features = false, features = ["macros"] }
 strum = { version = "0.28", features = ["derive"] }
 
