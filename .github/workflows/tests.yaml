@@ -131,14 +131,11 @@ jobs:
         rustup target add $env:RUST_TARGET
         rustup set default-host $env:RUST_TARGET
 
+    # Was a bare Invoke-WebRequest from get.nexte.st with no checksum.
     - name: Install cargo-nextest
-      shell: powershell
-      run: |
-        $tmp = New-TemporaryFile | Rename-Item -NewName { $_ -replace 'tmp$', 'zip' } -PassThru
-        Invoke-WebRequest -OutFile $tmp https://get.nexte.st/latest/windows
-        $outputDir = if ($Env:CARGO_HOME) { Join-Path $Env:CARGO_HOME "bin" } else { "~/.cargo/bin" }
-        $tmp | Expand-Archive -DestinationPath $outputDir -Force
-        $tmp | Remove-Item
+      uses: taiki-e/install-action@893d6ee8d714b6c7dfe2bcd94e5759e9a7958a7e # v2.90.10
+      with:
+        tool: nextest
 
     - name: Select features
       env:
