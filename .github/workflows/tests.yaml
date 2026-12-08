@@ -67,8 +67,10 @@ jobs:
       uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
 
     - name: Select features
+      env:
+        MATRIX_FEATURES: ${{ matrix.features }}
       run: |
-        case "${{ matrix.features }}" in
+        case "$MATRIX_FEATURES" in
             all)
                 echo "FEATURES=--all-features" >> "$GITHUB_ENV"
                 ;;
@@ -84,13 +86,14 @@ jobs:
 
     - name: build tests
       run: |
-        cargo nextest run --locked --workspace ${{ env.FEATURES }} --lib --bins --tests --no-run
+        cargo nextest run --locked --workspace $FEATURES --lib --bins --tests --no-run
 
     - name: run tests
       run: |
-        cargo nextest run --locked --workspace ${{ env.FEATURES }} --lib --bins --tests --profile ci --run-ignored ${{ inputs.flaky && 'all' || 'default' }} --no-fail-fast
+        cargo nextest run --locked --workspace $FEATURES --lib --bins --tests --profile ci --run-ignored "$RUN_IGNORED" --no-fail-fast
       env:
         RUST_LOG: ${{ runner.debug && 'TRACE' || 'DEBUG'}}
+        RUN_IGNORED: ${{ inputs.flaky && 'all' || 'default' }}
 
     - name: doctests
       if: ${{ (! inputs.flaky) && matrix.features == 'all' }}
@@ -119,11 +122,14 @@ jobs:
         ref: ${{ inputs.git-ref }}
 
     - name: Install ${{ matrix.rust }}
+      env:
+        RUST_TOOLCHAIN: ${{ matrix.rust }}
+        RUST_TARGET: ${{ matrix.target }}
       run: |
-        rustup toolchain install ${{ matrix.rust }}
-        rustup toolchain default ${{ matrix.rust }}
-        rustup target add ${{ matrix.target }}
-        rustup set default-host ${{ matrix.target }}
+        rustup toolchain install $env:RUST_TOOLCHAIN
+        rustup toolchain default $env:RUST_TOOLCHAIN
+        rustup target add $env:RUST_TARGET
+        rustup set default-host $env:RUST_TARGET
 
     - name: Install cargo-nextest
       shell: powershell
@@ -135,8 +141,10 @@ jobs:
         $tmp | Remove-Item
 
     - name: Select features
+      env:
+        MATRIX_FEATURES: ${{ matrix.features }}
       run: |
-        switch ("${{ matrix.features }}") {
+        switch ($env:MATRIX_FEATURES) {
             "all" {
                 echo "FEATURES=--all-features" | Out-File -FilePath $Env:GITHUB_ENV -Encoding utf8 -Append
             }
@@ -155,11 +163,17 @@ jobs:
       uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
 
     - name: build tests
+      env:
+        RUST_TARGET: ${{ matrix.target }}
       run: |
-        cargo nextest run --locked --workspace ${{ env.FEATURES }} --lib --bins --tests --target ${{ matrix.target }} --no-run
+        $feat = if ($env:FEATURES) { $env:FEATURES -split '\s+' } else { @() }
+        cargo nextest run --locked --workspace @feat --lib --bins --tests --target $env:RUST_TARGET --no-run
 
     - name: tests
       run: |
-        cargo nextest run --locked --workspace ${{ env.FEATURES }} --lib --bins --tests --profile ci --target ${{ matrix.target }} --run-ignored ${{ inputs.flaky && 'all' || 'default' }} --no-fail-fast
+        $feat = if ($env:FEATURES) { $env:FEATURES -split '\s+' } else { @() }
+        cargo nextest run --locked --workspace @feat --lib --bins --tests --profile ci --target $env:RUST_TARGET --run-ignored $env:RUN_IGNORED --no-fail-fast
       env:
         RUST_LOG: ${{ runner.debug && 'TRACE' || 'DEBUG'}}
+        RUST_TARGET: ${{ matrix.target }}
+        RUN_IGNORED: ${{ inputs.flaky && 'all' || 'default' }}
