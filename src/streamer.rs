@@ -47,6 +47,8 @@ pub enum EventTimePrecision {
 
 /// Converts a [`Duration`] to milliseconds as `f64` using the requested
 /// precision variant.
+///
+/// [`Duration`]: std::time::Duration
 fn duration_to_millis(
     dur: std::time::Duration, precision: &EventTimePrecision,
 ) -> f64 {
